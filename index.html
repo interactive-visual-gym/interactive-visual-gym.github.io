@@ -46,7 +46,7 @@
   <title>Interactive Visual Gym: Evaluating Visual Interaction Models with Simulated Users in Interactive Worlds</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="leaderboard/leaderboard.css">
+  <link rel="stylesheet" href="leaderboard/leaderboard.css?v=split-20261214">
   <link rel="stylesheet" href="technical/technical.css">
   <link rel="stylesheet" href="salesforce.css">
 </head>
@@ -102,8 +102,9 @@
       <iframe id="episode-demo" src="demo-slides/?embed=1" title="Three recorded visual-assistant episodes" allow="fullscreen" loading="lazy"></iframe>
     </section>
     <section id="leaderboard-section" class="leaderboard-section" aria-labelledby="leaderboard-title">
-      <h2 id="leaderboard-title">IVG-Bench Leaderboard</h2>
-      <div id="leaderboard"></div>
+      <h2 id="leaderboard-title">IVG-Bench Leaderboards</h2>
+      <div class="lb-board"><h3 class="lb-board-title">IVG-Bench Physical</h3><p class="lb-board-note">Tasks in simulated physical worlds: cooking (CookSim) and household activities (VHSim). Combined is the equal-weight mean of the two.</p><div id="leaderboard-physical"></div></div>
+      <div class="lb-board"><h3 class="lb-board-title">IVG-Bench Digital</h3><p class="lb-board-note">Tasks on a mobile interface (ScreenSim), evaluated under a single response-timing condition.</p><div id="leaderboard-digital"></div></div>
     </section>
     <section id="technical-details" class="technical-details" aria-labelledby="technical-title">
       <header class="technical-introduction">
@@ -224,7 +225,7 @@
 
   <footer><p><a href="https://arxiv.org/abs/2611.08286">Paper on arXiv</a> · <a href="citation.bib" download>Download BibTeX</a></p></footer>
 
-  <script type="module" src="leaderboard/leaderboard.js?v=inkling-20261112"></script>
+  <script type="module" src="leaderboard/leaderboard.js?v=split-20261214"></script>
   <script type="module" src="technical/technical.js"></script>
   <script>addEventListener('message',e=>{if(e.origin===location.origin&&e.source===document.getElementById('episode-demo').contentWindow&&e.data?.type==='ivg-demo-height'){document.getElementById('episode-demo').style.height=Math.min(1400,Math.max(500,e.data.height))+'px'}})</script>
 </body>

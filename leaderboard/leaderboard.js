@@ -1,15 +1,17 @@
-const host=document.querySelector('#leaderboard');
 const dataURL=new URL('../data/leaderboard.json',import.meta.url);
 dataURL.searchParams.set('v','main17-inkling-20261112');
 const data=await fetch(dataURL).then(r=>r.json());
 const families=[{key:'Frontier API',label:'API · Non-streaming',color:'#397cac'},{key:'Streaming API',label:'API · Streaming',color:'#67acc8'},{key:'Open non-streaming',label:'Open · Non-streaming',color:'#b99a55'},{key:'Open streaming',label:'Open · Streaming',color:'#bc704e'}];
-let condition='fixed',environment='overall',sort='success',selection=null,familyFilter=null,xMax=60,yMax=80;
+function mount(host,cfg){
+if(!host)return;
+let condition='fixed',environment=cfg.envs[0][0],sort='success',selection=null,familyFilter=null,xMax=60,yMax=80;
 const modelNames={'Kimi-VL-A3B-Thinking':'Kimi-VL-Thinking'};
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const values=(m,c=condition)=>environment==='overall'?m.conditions[c].overall:m.conditions[c].engines[environment];
+const metricKeys=['success','quality','recall'];
+const values=(m,c=condition)=>{const e=m.conditions[c].engines;return environment==='combined'?Object.fromEntries(metricKeys.map(k=>[k,cfg.combined.reduce((s,n)=>s+e[n][k],0)/cfg.combined.length])):e[environment]};
 const color=m=>families.find(f=>f.key===m.family).color;
 host.className='lb';
-host.innerHTML=`<div class="lb-toolbar"><div class="lb-conditions" role="tablist" aria-label="Assistant response timing">${Object.entries(data.conditions).map(([k,c])=>`<button role="tab" data-condition="${k}" aria-selected="${k===condition}" title="${k==='fixed'?'Fixed response timing: two ticks in CookSim and VHSim; zero ticks in ScreenSim':'Measured latency in CookSim and VHSim; the same ScreenSim action–response results'}">${c.label}</button>`).join('')}</div><div class="lb-tabs" role="tablist" aria-label="Leaderboard environment">${[['overall','Overall'],['cooksim','CookSim'],['vhhome','VHSim'],['screensim','ScreenSim']].map(([k,n])=>`<button role="tab" data-env="${k}" aria-selected="${k===environment}">${n}</button>`).join('')}</div></div><div class="lb-layout"><div class="lb-plot"><div class="lb-plot-heading">Task success × interaction quality</div><svg class="lb-chart" viewBox="0 0 500 415" aria-label="Task success versus interaction quality"></svg><div class="lb-tooltip" hidden></div><div class="lb-legend">${families.map(f=>`<button data-family="${f.key}" aria-pressed="false" style="--family:${f.color}"><i></i>${f.label}</button>`).join('')}</div><div class="lb-selection"></div></div><div class="lb-table-wrap"><table><colgroup><col><col><col><col></colgroup><thead><tr><th>Model</th><th><button data-sort="success">In-time<br>success (%)</button></th><th><button data-sort="quality">Interaction<br>quality (%)</button></th><th><button data-sort="recall">Detection<br>recall (%)</button></th></tr></thead><tbody></tbody></table></div></div><div class="lb-footer"><a href="${dataURL.href}" download="ivg-bench-leaderboard.json">Results data ↓</a></div>`;
+host.innerHTML=`${cfg.conditions||cfg.envs.length>1?`<div class="lb-toolbar">${cfg.conditions?`<div class="lb-conditions" role="tablist" aria-label="Assistant response timing">${Object.entries(data.conditions).map(([k,c])=>`<button role="tab" data-condition="${k}" aria-selected="${k===condition}" title="${k==='fixed'?'Fixed response timing: two ticks in CookSim and VHSim':'Measured assistant latency in CookSim and VHSim'}">${c.label}</button>`).join('')}</div>`:''}${cfg.envs.length>1?`<div class="lb-tabs" role="tablist" aria-label="Leaderboard environment">${cfg.envs.map(([k,n])=>`<button role="tab" data-env="${k}" aria-selected="${k===environment}">${n}</button>`).join('')}</div>`:''}</div>`:''}<div class="lb-layout"><div class="lb-plot"><div class="lb-plot-heading">Task success × interaction quality</div><svg class="lb-chart" viewBox="0 0 500 415" aria-label="${cfg.title}: task success versus interaction quality"></svg><div class="lb-tooltip" hidden></div><div class="lb-legend">${families.map(f=>`<button data-family="${f.key}" aria-pressed="false" style="--family:${f.color}"><i></i>${f.label}</button>`).join('')}</div><div class="lb-selection"></div></div><div class="lb-table-wrap"><table><colgroup><col><col><col><col></colgroup><thead><tr><th>Model</th><th><button data-sort="success">In-time<br>success (%)</button></th><th><button data-sort="quality">Interaction<br>quality (%)</button></th><th><button data-sort="recall">Detection<br>recall (%)</button></th></tr></thead><tbody></tbody></table></div></div><div class="lb-footer"><a href="${dataURL.href}" download="ivg-bench-leaderboard.json">Results data ↓</a></div>`;
 const $=s=>host.querySelector(s);let ordered=[];
 function render(){
  host.querySelectorAll('[data-condition]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.condition===condition)));
@@ -50,3 +52,6 @@ host.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{environment=b.data
 host.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sort=b.dataset.sort;selection=null;render()});
 host.querySelectorAll('[data-family]').forEach(b=>b.onclick=()=>{familyFilter=familyFilter===b.dataset.family?null:b.dataset.family;selection=null;highlight(null)});
 render();
+}
+mount(document.querySelector('#leaderboard-physical'),{title:'IVG-Bench Physical',conditions:true,combined:['cooksim','vhhome'],envs:[['combined','Combined'],['cooksim','CookSim'],['vhhome','VHSim']]});
+mount(document.querySelector('#leaderboard-digital'),{title:'IVG-Bench Digital',conditions:false,envs:[['screensim','ScreenSim']]});
